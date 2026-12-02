@@ -43,7 +43,10 @@ const taskFormSchema = z.object({
   maxRetries: z.coerce.number().int().min(0).optional().or(z.literal('')),
 })
 
-type FormValues = z.infer<typeof taskFormSchema>
+// zod 4: z.coerce fields take `unknown` input, so the form's input and
+// parsed output types differ and useForm needs both.
+type FormInput = z.input<typeof taskFormSchema>
+type FormValues = z.output<typeof taskFormSchema>
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -87,7 +90,7 @@ export default function TaskForm({ onTasksSubmitted }: TaskFormProps) {
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(taskFormSchema),
     defaultValues: {
       agentType: 'codegen',
@@ -106,9 +109,9 @@ export default function TaskForm({ onTasksSubmitted }: TaskFormProps) {
     const config: Record<string, unknown> = {}
     if (values.provider) config['provider'] = values.provider
     if (values.model) config['model'] = values.model
-    if (values.maxTokens && values.maxTokens !== '') config['maxTokens'] = Number(values.maxTokens)
+    if (typeof values.maxTokens === 'number') config['maxTokens'] = values.maxTokens
     if (values.temperature !== undefined) config['temperature'] = values.temperature
-    if (values.maxRetries && values.maxRetries !== '') config['maxRetries'] = Number(values.maxRetries)
+    if (typeof values.maxRetries === 'number') config['maxRetries'] = values.maxRetries
 
     try {
       const result = await submitTasks({
@@ -394,7 +397,7 @@ export default function TaskForm({ onTasksSubmitted }: TaskFormProps) {
 
               <div>
                 <label htmlFor="temperature" className={labelClass()}>
-                  Temperature: {watch('temperature') ?? 0}
+                  Temperature: {String(watch('temperature') ?? 0)}
                 </label>
                 <input
                   id="temperature"
