@@ -7,7 +7,6 @@
  */
 
 import { exports } from "cloudflare:workers";
-import { createWorker } from "@cloudflare/worker-bundler";
 import type {
   TaskRequest,
   TaskState,
@@ -538,17 +537,11 @@ async function runAgent(
   const apiKey =
     provider === "anthropic" ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY;
 
-  const { mainModule, modules } = await createWorker({
-    files: {
-      "src/agent.js": agentSource,
-      "package.json": JSON.stringify({
-        name: agentId,
-        main: "src/agent.js",
-      }),
-    },
-    bundle: true,
-    minify: false,
-  });
+  // Agent sources are plain ES modules whose only import is the
+  // `cloudflare:workers` built-in (enforced in source.test.ts), so Worker
+  // Loader takes them as-is; no runtime bundling needed.
+  const mainModule = "agent.js";
+  const modules = { [mainModule]: agentSource };
 
   const workerId = `${taskId}-${subtask.id}`;
 
@@ -557,7 +550,7 @@ async function runAgent(
 
   const worker = env.LOADER.get(workerId, async () => ({
     mainModule,
-    modules: modules as Record<string, string>,
+    modules,
     compatibilityDate: "2026-03-24",
     compatibilityFlags: ["nodejs_compat"],
 

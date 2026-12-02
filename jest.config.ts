@@ -26,10 +26,6 @@ const shared: Partial<Config> = {
     "^(\\.{1,2}/.*)\\.js$": "$1",
     // Redirect the virtual `cloudflare:workers` module to our in-repo shim.
     "^cloudflare:workers$": "<rootDir>/tests/helpers/cloudflare-workers.ts",
-    // Same treatment for the bundler — called inside runAgent() but never
-    // needed for behavior under test.
-    "^@cloudflare/worker-bundler$":
-      "<rootDir>/tests/helpers/worker-bundler.ts",
   },
   transform: {
     "^.+\\.tsx?$": [

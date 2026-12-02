@@ -23,9 +23,6 @@
     "test:e2e:ui": "playwright test --ui",
     "test:ci": "npm run typecheck && npm run typecheck:test && npm run typecheck:node && npm run test:coverage && npm run test:e2e"
   },
-  "dependencies": {
-    "@cloudflare/worker-bundler": "^0.0.4"
-  },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
     "@playwright/test": "^1.49.0",
