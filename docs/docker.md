@@ -167,7 +167,7 @@ docker build --target typecheck -t orchestrator-check .
 ## Image layout
 
 ```
-base       alpine + node 20 + git + tini + ca-certificates
+base       node:24-slim (Debian) + git + tini + ca-certificates
   └── deps        + node_modules (from npm ci, cached via BuildKit)
         ├── dev         + full source; runs `wrangler dev`
         ├── typecheck   + full source; runs `npm run typecheck` at build time
@@ -177,9 +177,8 @@ base       alpine + node 20 + git + tini + ca-certificates
 Why `tini`? Wrangler spawns child processes (workerd, esbuild). Without a
 proper PID 1, `docker stop` can leave zombies and slow shutdown.
 
-Why Alpine? Small image, fast pulls in CI. If you hit a native-module
-compatibility issue (rare with this dep tree), switch the base to
-`node:20-bookworm-slim`.
+Why Debian slim, not Alpine? `workerd` (the runtime behind `wrangler dev`)
+ships glibc binaries, which don't run on Alpine's musl.
 
 ---
 

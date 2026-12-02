@@ -125,15 +125,14 @@ Even if an agent's LLM-generated code is malicious:
 
 ### Agent Source Code
 
-Agent source is embedded as string constants in `src/agents/source.ts`. The orchestrator passes this source to `@cloudflare/worker-bundler` for compilation. The source is controlled by the system operator — agents cannot modify their own code.
+Agent source is embedded as string constants in `src/agents/source.ts`. The orchestrator loads it into Worker Loader unchanged; there is no runtime compile step. The source is controlled by the system operator — agents cannot modify their own code.
 
 ### npm Dependencies
 
-If agent source includes npm dependencies (via `package.json` in the bundled files), they are resolved at runtime by `@cloudflare/worker-bundler` from the public npm registry. Consider:
-
-- Pinning dependency versions in agent source.
-- Using the `minify` option to reduce attack surface from dependency injection.
-- Reviewing resolved dependency trees for critical agents.
+Agents have none at runtime. Their only import is the `cloudflare:workers`
+built-in, which `src/agents/source.test.ts` enforces, so nothing is fetched from
+the npm registry when an agent runs. Adding a dependency to an agent would mean
+reintroducing a bundler; pin versions and review the resolved tree if you do.
 
 ### LLM Prompt Injection
 

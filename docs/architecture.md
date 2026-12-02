@@ -32,7 +32,7 @@ system runnable both on the Cloudflare edge and as a local Node process. See
 │  1. Validates request                                            │
 │  2. Creates TaskManager Durable Object                           │
 │  3. Decomposes task into subtasks with dependency graph           │
-│  4. Bundles agent source via @cloudflare/worker-bundler           │
+│  4. Loads the agent's ES module source (no runtime bundling)      │
 │  5. Provisions Dynamic Worker per subtask                        │
 │  6. Collects results, manages retries (self-heal)                │
 │  7. On approval, creates GitHub PR                               │
@@ -252,9 +252,9 @@ Subtasks with satisfied dependencies run in parallel via `Promise.allSettled()`.
 For each subtask, the orchestrator:
 
 1. Calls `getAgentSource(agentType)` to retrieve the JavaScript source string and entrypoint name.
-2. Calls `createWorker()` from `@cloudflare/worker-bundler` to compile and bundle the source.
+2. Passes that source to Worker Loader as-is (`modules: { "agent.js": source }`). Agent sources are plain ES modules whose only import is `cloudflare:workers` (enforced by `src/agents/source.test.ts`), so no bundler is needed.
 3. Calls `env.LOADER.get(workerId, callback)` with:
-   - `mainModule` / `modules` — the bundled agent code
+   - `mainModule` / `modules` — the agent's ES module source
    - `env` — `CONFIG` object with task description, files, and context
    - `globalOutbound` — `HttpGateway` stub for egress control
    - `tails` — `DynamicWorkerTail` stub for log capture

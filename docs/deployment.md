@@ -8,7 +8,7 @@ This guide covers local development, production deployment, environment configur
 
 | Tool | Version | Purpose |
 |---|---|---|
-| [Node.js](https://nodejs.org/) | >= 18 | Runtime for Wrangler CLI |
+| [Node.js](https://nodejs.org/) | 24.7+ (see `.nvmrc`) | Runtime for Wrangler CLI and the tests |
 | [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | >= 4.x | Cloudflare Workers CLI |
 | [Cloudflare Account](https://dash.cloudflare.com/) | Paid Plan | Workers, Durable Objects, KV require the paid plan |
 
@@ -70,10 +70,12 @@ curl -X POST http://localhost:8787/tasks \
   }'
 ```
 
-### 6. Type checking
+### 6. Type checking and tests
 
 ```bash
-npm run typecheck
+npm run typecheck && npm run typecheck:node && npm run typecheck:test
+npm test           # unit + integration
+npm run test:e2e   # Playwright against wrangler dev --local
 ```
 
 ### 7. View real-time logs
@@ -172,7 +174,7 @@ Or query Workers Logs in the Cloudflare dashboard under **Workers & Pages > agen
 
 | Name | Default | Description |
 |---|---|---|
-| `DEFAULT_LLM_MODEL` | `claude-sonnet-4-20250514` | Default model for agent LLM calls |
+| `DEFAULT_LLM_MODEL` | `claude-sonnet-5-5` | Default model for agent LLM calls |
 | `DEFAULT_LLM_PROVIDER` | `anthropic` | Default provider (`anthropic` or `openai`) |
 | `MAX_AGENT_RETRIES` | `3` | Max self-heal retry attempts per failed subtask |
 | `ALLOWED_EGRESS_DOMAINS` | (see below) | Comma-separated domain allowlist for agent outbound requests |
@@ -183,48 +185,55 @@ Default egress domains: `api.anthropic.com,api.openai.com,api.github.com,registr
 
 ## CI/CD Integration
 
-### GitHub Actions
+### Continuous integration (in place)
 
-Create `.github/workflows/deploy.yml`:
+`.github/workflows/ci.yml` runs on every PR and push to `main`, with no secrets:
+
+| Job | What it runs |
+|---|---|
+| `quality-gate` | `npm ci`, `typecheck` / `typecheck:node` / `typecheck:test`, unit + integration tests, `wrangler deploy --dry-run --outdir …` (bundles exactly as a deploy would), `npm audit --audit-level=high` |
+| `e2e` | `wrangler dev --local` + Playwright `http-ws` project |
+
+### Deploy workflow (template, not yet in the repo)
+
+Prerequisites: real KV namespace IDs in `wrangler.jsonc` (they are
+`local_*_placeholder` today) and the secrets below. This template deploys only
+after `CI` succeeds on `main`, so it doesn't repeat the checks. Save it as
+`.github/workflows/deploy.yml`:
 
 ```yaml
-name: Deploy Agent Orchestrator
+name: Deploy
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
     branches: [main]
-  pull_request:
-    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
-  typecheck:
-    name: Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-      - run: npm ci
-      - run: npm run typecheck
-
   deploy:
-    name: Deploy to Cloudflare
-    needs: typecheck
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Deploy the commit CI actually tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: ".nvmrc"
           cache: "npm"
-      - run: npm ci
-      - name: Deploy
-        run: npx wrangler deploy
+      - run: npm ci --no-fund
+      - run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
 
 ### Required GitHub Secrets
@@ -232,13 +241,7 @@ jobs:
 | Secret | How to Create |
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | Cloudflare Dashboard > My Profile > API Tokens > Create Token > "Edit Cloudflare Workers" template |
-
-### Pipeline Stages
-
-| Stage | Trigger | What It Does |
-|---|---|---|
-| **Type Check** | Every push and PR | Runs `tsc --noEmit` to catch type errors |
-| **Deploy** | Push to `main` only | Runs `wrangler deploy` to ship to production |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Dashboard > Workers & Pages > Account details |
 
 ### Extending the Pipeline
 
@@ -255,12 +258,13 @@ Add these stages as needed:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: ".nvmrc"
           cache: "npm"
-      - run: npm ci
+      - run: npm ci --no-fund
       - run: npx wrangler deploy --env staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
 
 To support staging, add an environment block to `wrangler.jsonc`:
@@ -270,7 +274,7 @@ To support staging, add an environment block to `wrangler.jsonc`:
   "staging": {
     "name": "agent-orchestrator-staging",
     "vars": {
-      "DEFAULT_LLM_MODEL": "claude-sonnet-4-20250514",
+      "DEFAULT_LLM_MODEL": "claude-haiku-5-5",
       "MAX_AGENT_RETRIES": "1"
     }
   }

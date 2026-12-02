@@ -31,7 +31,7 @@ The one honest caveat: Cloudflare's Worker Loader gives you **hardware-grade V8 
 |---|---|---|---|
 | `import { ... } from "cloudflare:workers"` | `src/index.ts`, `src/state.ts`, `src/observability.ts`, `src/gateway.ts`, all `src/bindings/*.ts` | `WorkerEntrypoint`, `DurableObject`, `RpcTarget`, `exports` | Runtime-only module; must be behind an abstraction |
 | **Worker Loader** `env.LOADER.get(id, cb)` | `src/index.ts` `runAgent()` | Provisions an isolated V8 isolate per agent at runtime with `env` bindings, `globalOutbound`, `tails` | **The crux.** No direct equivalent off-platform |
-| `@cloudflare/worker-bundler` `createWorker()` | `src/index.ts` `runAgent()` | Bundles agent TS/JS source at runtime | Only needed if agents remain "code shipped into a sandbox" |
+| `@cloudflare/worker-bundler` `createWorker()` | `src/index.ts` `runAgent()` | Bundles agent TS/JS source at runtime | **Removed in #24**: agent sources are plain ES modules loaded as-is |
 | **Durable Objects** | `src/state.ts` (`TaskManager`, `CostTracker`), `src/observability.ts` (`LogSession`) | Strongly-consistent stateful storage + coordination | Replace with `StateStore` interface |
 | **KV namespaces** `AGENT_MEMORY`, `REPO_CREDENTIALS` | `wrangler.jsonc`, `src/bindings/memory.ts` | Agent memory + credential scoping | Replace with `KeyValueStore` interface |
 | **Tail Workers** | `src/observability.ts` `DynamicWorkerTail` | Zero-latency async log capture from isolates | Replace with a log sink the runtime writes to directly |
@@ -158,7 +158,7 @@ Design responses:
 - In-memory + SQLite `StateStore`; in-process `LogSink` with WebSocket streaming.
 
 **Phase E — Docs, ADRs, example, CI.**
-- Update docs; ship the crypto-payment example (Task 2); wire the quality gate into CI.
+- Update docs; ship the crypto-payment example (Task 2); wire the quality gate into CI. **Done**: `ci.yml` runs the typechecks, tests, bundle dry-run, audit and e2e (#15, #22).
 
 Each phase is independently shippable and reviewable.
 
@@ -173,7 +173,7 @@ Each phase is independently shippable and reviewable.
 | Provider behavior drift (token fields, errors, rate limits) | Medium | Adapter-level normalization + per-provider tests with recorded fixtures |
 | Self-hosted model concurrency/OOM | Medium | Conservative default `MAX_PARALLEL_AGENTS`; semaphore |
 | Scope creep / regressions during refactor | Medium | Phase A keeps behavior identical; run full jest suite each commit; review agent gate |
-| `@cloudflare/worker-bundler` is experimental | Low | Only used by the Cloudflare runtime; local runtime avoids it entirely |
+| ~~`@cloudflare/worker-bundler` is experimental~~ | — | Resolved: dependency removed (#24) |
 
 ---
 

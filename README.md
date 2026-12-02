@@ -59,7 +59,7 @@ and orchestration behavior are the same.
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js 24.7+ (`.nvmrc` pins 24; `engines` excludes 24.6.0, whose ESM bug breaks Jest)
 - An LLM API key — Anthropic, OpenAI, DeepSeek, or a local Ollama / self-hosted endpoint
 - GitHub Personal Access Token (for repo file/Git operations)
 - **Cloudflare account** — only for the edge runtime (Paid plan for Durable Objects + KV)
@@ -76,7 +76,7 @@ npm install
 # Configure via environment (see LLM Providers below)
 export LLM_PROVIDER=anthropic
 export LLM_API_KEY=sk-ant-...
-export LLM_MODEL=claude-sonnet-4-20250514
+export LLM_MODEL=claude-sonnet-5-5
 export GITHUB_PAT=ghp_...
 
 # Start the local server (hot reload)
@@ -223,46 +223,26 @@ curl https://your-worker.workers.dev/usage
 
 ## CI/CD Integration
 
-### GitHub Actions Deploy Pipeline
+### Continuous integration
 
-Create `.github/workflows/deploy.yml`:
+`.github/workflows/ci.yml` runs on every pull request and push to `main`. It
+needs no secrets and no Cloudflare account:
 
-```yaml
-name: Deploy
+| Job | What it runs |
+|---|---|
+| `quality-gate` | `npm ci`; the three typechecks (Worker, local Node, tests); unit and integration tests; `wrangler deploy --dry-run` (bundle check); `npm audit --audit-level=high` |
+| `e2e` | Boots `wrangler dev --local` (real workerd) and runs the Playwright `http-ws` project against it |
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+`crypto-payments-ci.yml` runs the payments example's own gate when
+`examples/crypto-payments/` changes. Dependabot (`.github/dependabot.yml`)
+opens grouped update PRs for npm, pip, Docker and Actions.
 
-jobs:
-  typecheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-      - run: npm ci
-      - run: npm run typecheck
+### Deploying from GitHub Actions
 
-  deploy:
-    needs: typecheck
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-      - run: npm ci
-      - run: npx wrangler deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-```
+There is no deploy workflow yet. It needs real KV namespace IDs in
+`wrangler.jsonc` and `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets.
+[docs/deployment.md](docs/deployment.md#cicd-integration) has a template that
+deploys once CI passes on `main`.
 
 ### Agent-Driven CI Repair
 
@@ -428,6 +408,8 @@ Full API documentation: [docs/api-reference.md](docs/api-reference.md)
 | `test:unit` | `npm run test:unit` | Run unit tests |
 | `test:integration` | `npm run test:integration` | Run integration tests |
 | `test:coverage` | `npm run test:coverage` | Run tests with coverage (80% gate) |
+| `test:e2e` | `npm run test:e2e` | Run Playwright against `wrangler dev --local` (CI runs `--project http-ws`; the `chromium` project needs `npx playwright install chromium`) |
+| `test:ci` | `npm run test:ci` | Typechecks + coverage + e2e in one command |
 | `types` | `npm run types` | Regenerate `env.d.ts` from wrangler config |
 | `tail` | `npm run tail` | Stream live production logs |
 

@@ -2,7 +2,7 @@
 
 A lightweight task submission and monitoring interface for the [dynamic-workers](../../README.md) AI Agent Orchestrator.
 
-Built with **Vite + React 19 + TypeScript**, TanStack Query, and Tailwind CSS v4.
+Built with **Vite 8 + React 19 + TypeScript**, React Router 7, TanStack Query, react-hook-form + zod 4, and Tailwind CSS v4.
 
 ---
 
