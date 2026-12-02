@@ -34,7 +34,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): LocalConfig {
   const provider = (env.LLM_PROVIDER ?? "openai").toLowerCase();
   const model =
     env.LLM_MODEL ??
-    (provider === "anthropic" ? "claude-sonnet-4-20250514" : "gpt-4o");
+    (provider === "anthropic" ? "claude-sonnet-5-5" : "gpt-4o");
 
   return {
     port: Number(env.PORT ?? 8787),

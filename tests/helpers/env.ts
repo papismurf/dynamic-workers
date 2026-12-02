@@ -38,7 +38,7 @@ export interface TestEnvOptions {
 }
 
 const DEFAULT_VARS = {
-  DEFAULT_LLM_MODEL: "claude-sonnet-4-20250514",
+  DEFAULT_LLM_MODEL: "claude-sonnet-5-5",
   DEFAULT_LLM_PROVIDER: "anthropic",
   MAX_AGENT_RETRIES: "3",
   ALLOWED_EGRESS_DOMAINS:

@@ -133,7 +133,7 @@ class OrchestratorClient:
                     },
                     "config": {
                         "provider": "anthropic",
-                        "model": "claude-sonnet-4-20250514",
+                        "model": "claude-sonnet-5-5",
                         "maxTokens": 4096,
                         "temperature": 0.3,
                     },
