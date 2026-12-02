@@ -30,7 +30,7 @@
     "@cloudflare/workers-types": "^5.20261201.1",
     "@playwright/test": "^1.49.0",
     "@types/jest": "^29.5.14",
-    "@types/node": "^20.17.0",
+    "@types/node": "^24.19.4",
     "@types/ws": "^8.5.13",
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
@@ -45,6 +45,6 @@
     "ws": "$ws"
   },
   "engines": {
-    "node": ">=22 <24.6.0 || >=24.7.0"
+    "node": ">=24.7.0"
   }
 }
