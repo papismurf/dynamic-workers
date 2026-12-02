@@ -27,7 +27,9 @@ export class OpenAiCompatibleProvider implements LlmProvider {
   ) {
     // Normalize so a configured baseUrl with a trailing slash doesn't yield `//`.
     this.baseUrl = baseUrl.replace(/\/+$/, "");
-    this.fetchImpl = fetchImpl;
+    // Bind to the global scope: workerd throws "Illegal invocation" if fetch
+    // runs with any other `this`, which `this.fetchImpl(...)` would do.
+    this.fetchImpl = fetchImpl.bind(globalThis);
   }
 
   async chat(params: ChatParams): Promise<ChatResponse> {
