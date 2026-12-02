@@ -26,23 +26,25 @@ export class TaskManager extends DurableObject {
     return this.state;
   }
 
-  private async save(): Promise<void> {
-    this.state.updatedAt = Date.now();
+  private async save(now = Date.now()): Promise<void> {
+    this.state.updatedAt = now;
     await this.ctx.storage.put("task", this.state);
   }
 
   async initialize(id: string, request: TaskRequest): Promise<TaskState> {
+    // One clock read: a fresh task's updatedAt must equal its createdAt.
+    const now = Date.now();
     this.state = {
       id,
       status: "pending",
       request,
       subtasks: [],
       results: {},
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
     };
     this.initialized = true;
-    await this.save();
+    await this.save(now);
     return this.state;
   }
 

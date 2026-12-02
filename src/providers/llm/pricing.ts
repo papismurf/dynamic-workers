@@ -16,8 +16,24 @@ export interface ModelPrice {
  * "claude-sonnet-4-20250514") resolve to their family price.
  */
 const PRICES: Record<string, ModelPrice> = {
-  "claude-sonnet-4": { inputPerMTok: 3, outputPerMTok: 15 },
+  // Anthropic first-party rates, 2026-11. Longest prefix wins, so a specific
+  // id (claude-opus-4-8) overrides its family (claude-opus-4).
+  "claude-fable-5-2": { inputPerMTok: 8, outputPerMTok: 40 },
+  "claude-fable-5-1": { inputPerMTok: 10, outputPerMTok: 50 },
+  "claude-fable-5": { inputPerMTok: 10, outputPerMTok: 50 },
+  "claude-mythos-5-2": { inputPerMTok: 8, outputPerMTok: 40 },
+  "claude-mythos-5-1": { inputPerMTok: 10, outputPerMTok: 50 },
+  "claude-opus-5-5": { inputPerMTok: 4, outputPerMTok: 20 },
+  "claude-opus-5": { inputPerMTok: 5, outputPerMTok: 25 },
+  "claude-opus-4-8": { inputPerMTok: 5, outputPerMTok: 25 },
+  "claude-opus-4-7": { inputPerMTok: 5, outputPerMTok: 25 },
+  "claude-opus-4-6": { inputPerMTok: 5, outputPerMTok: 25 },
   "claude-opus-4": { inputPerMTok: 15, outputPerMTok: 75 },
+  "claude-sonnet-5": { inputPerMTok: 2, outputPerMTok: 10 },
+  "claude-sonnet-4": { inputPerMTok: 3, outputPerMTok: 15 },
+  // Haiku 5.5: prompts up to 100K tokens ($0.50/$2.50 beyond; not modelled).
+  "claude-haiku-5-5": { inputPerMTok: 0.1, outputPerMTok: 0.5 },
+  "claude-haiku-4-5": { inputPerMTok: 1, outputPerMTok: 5 },
   "claude-3-5-haiku": { inputPerMTok: 0.8, outputPerMTok: 4 },
   "gpt-4o-mini": { inputPerMTok: 0.15, outputPerMTok: 0.6 },
   "gpt-4o": { inputPerMTok: 2.5, outputPerMTok: 10 },

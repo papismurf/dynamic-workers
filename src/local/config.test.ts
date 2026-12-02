@@ -15,7 +15,7 @@ describe("loadConfig", () => {
       ANTHROPIC_API_KEY: "sk-ant",
     } as NodeJS.ProcessEnv);
     expect(cfg.llm.provider).toBe("anthropic");
-    expect(cfg.llm.model).toBe("claude-sonnet-4-20250514");
+    expect(cfg.llm.model).toBe("claude-sonnet-5-5");
     expect(cfg.llm.apiKey).toBe("sk-ant");
   });
 

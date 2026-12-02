@@ -39,9 +39,11 @@ describe("AnthropicProvider", () => {
         expect(call.headers["anthropic-version"]).toBe("2023-06-01");
         const body = JSON.parse(call.body ?? "{}") as {
           system?: string;
+          temperature?: number;
           messages: Array<{ role: string; content: string }>;
         };
         expect(body.system).toBe("sys");
+        expect(body.temperature).toBeUndefined();
         expect(body.messages).toEqual([{ role: "user", content: "hi" }]);
         return jsonResponse({
           content: [{ type: "text", text: "ok" }],
@@ -62,6 +64,7 @@ describe("AnthropicProvider", () => {
           { role: "system", content: "sys" },
           { role: "user", content: "hi" },
         ],
+        temperature: 0,
       });
       expect(res).toEqual({
         content: "ok",
@@ -161,5 +164,35 @@ describe("OpenAI-compatible providers", () => {
     } finally {
       fx.restore();
     }
+  });
+});
+
+describe("fetch receiver (workerd 'Illegal invocation')", () => {
+  // workerd throws "Illegal invocation" when fetch runs with any `this` other
+  // than the global scope (e.g. called as `this.fetchImpl(...)`). Node's fetch
+  // doesn't check, so simulate workerd's receiver check here.
+  const body = JSON.stringify({
+    content: [{ type: "text", text: "ok" }],
+    choices: [{ message: { content: "ok" } }],
+    usage: { input_tokens: 1, output_tokens: 1, prompt_tokens: 1, completion_tokens: 1 },
+    model: "m",
+  });
+  function workerdFetch(this: unknown): Promise<Response> {
+    if (this !== undefined && this !== globalThis) {
+      return Promise.reject(new TypeError("Illegal invocation"));
+    }
+    return Promise.resolve(new Response(body, { status: 200 }));
+  }
+
+  it.each(["anthropic", "openai"])("%s calls fetch with a valid receiver", async (provider) => {
+    const llm = createLlmProvider({
+      provider,
+      apiKey: "k",
+      model: "m",
+      fetchImpl: workerdFetch as typeof fetch,
+    });
+    await expect(
+      llm.chat({ messages: [{ role: "user", content: "hi" }] })
+    ).resolves.toMatchObject({ content: "ok" });
   });
 });
