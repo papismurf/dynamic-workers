@@ -1,0 +1,70 @@
+# Dependabot version updates. Cooldowns let new releases settle before a PR
+# opens; groups keep the PR count down.
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /examples/crypto-payments
+      - /examples/task-ui
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # wrangler peer-depends on a matching @cloudflare/workers-types major;
+      # bumping them separately causes ERESOLVE (see PR #13).
+      cloudflare:
+        patterns:
+          - wrangler
+          - miniflare
+          - "@cloudflare/*"
+      production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /examples/fastapi-crypto-terminal
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /examples/fastapi-crypto-terminal
+      - /examples/task-ui
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      docker-images:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns: ["*"]
