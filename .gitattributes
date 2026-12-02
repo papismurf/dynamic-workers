@@ -1,0 +1,4 @@
+# Force LF in the working tree on every platform. Windows Git ships with
+# core.autocrlf=true, which otherwise rewrites every file to CRLF on checkout
+# and shows them all as modified from WSL/Linux.
+* text=auto eol=lf
