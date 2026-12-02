@@ -3,7 +3,7 @@
 # ---------- base ----------
 # Shared base: pinned Node + system deps wrangler needs (git for git bindings,
 # tini for PID 1 signal handling, ca-certificates for HTTPS to Cloudflare).
-FROM node:20-slim AS base
+FROM node:24-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git tini ca-certificates \
     && rm -rf /var/lib/apt/lists/*
