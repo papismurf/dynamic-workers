@@ -31,6 +31,17 @@ describe("getAgentSource", () => {
     }
   });
 
+  it("embedded agent source is self-contained (only imports cloudflare:workers)", () => {
+    // runAgent() hands the source to Worker Loader unbundled, so any other
+    // import would fail to resolve at runtime.
+    for (const [type] of cases) {
+      const { source } = getAgentSource(type);
+      const specifiers = [...source.matchAll(/\bfrom\s+["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']/g)]
+        .map((m) => m[1] ?? m[2]);
+      expect(specifiers).toEqual(["cloudflare:workers"]);
+    }
+  });
+
   it("codegen, refactor, debug, dependency all share the same source", () => {
     const codegen = getAgentSource("codegen");
     for (const t of ["refactor", "debug", "dependency"] as AgentType[]) {

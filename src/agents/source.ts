@@ -1,11 +1,11 @@
 /**
- * Agent source code registry — returns the TypeScript source for each agent type.
- * These are bundled at runtime via @cloudflare/worker-bundler and loaded into
- * Dynamic Workers. Each agent exports a WorkerEntrypoint with a run() method.
+ * Agent source code registry — returns the source for each agent type.
+ * Each source is a self-contained plain-JS ES module (only import:
+ * `cloudflare:workers`) handed straight to Worker Loader as a Dynamic Worker.
+ * Each agent exports a WorkerEntrypoint with a run() method.
  *
- * Agent source is embedded as string constants so it can be passed to
- * createWorker() at runtime. The corresponding .ts files in this directory
- * serve as typed reference implementations.
+ * The corresponding .ts files in this directory serve as typed reference
+ * implementations.
  */
 
 import type { AgentType } from "../types";
