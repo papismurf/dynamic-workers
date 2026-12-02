@@ -2,7 +2,9 @@ name: CI
 
 # Root quality gate for the orchestrator. Runs the hermetic checks that need no
 # Cloudflare account or secrets: the three typecheck surfaces (Worker source,
-# local Node runtime, tests) plus the unit + integration test suites.
+# local Node runtime, tests), the unit + integration test suites, a Worker
+# bundle check (`wrangler deploy --dry-run`, no credentials needed) and a
+# dependency audit.
 #
 # The Playwright e2e suite is intentionally excluded here — it boots `wrangler
 # dev` (workerd) and is better run as a separate, secret-aware job.
@@ -26,11 +28,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
+      # No `|| npm install` fallback: it silently papers over a lockfile that
+      # is out of sync with package.json.
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm ci --no-fund
 
       - name: Typecheck (Worker source)
         run: npm run typecheck
@@ -46,3 +50,11 @@ jobs:
 
       - name: Integration tests
         run: npm run test:integration
+
+      # Bundles the Worker with esbuild exactly as `wrangler deploy` would,
+      # catching import/bundling errors that tsc does not.
+      - name: Bundle Worker (wrangler dry-run)
+        run: npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker-bundle"
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
