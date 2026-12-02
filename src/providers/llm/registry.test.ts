@@ -39,9 +39,11 @@ describe("AnthropicProvider", () => {
         expect(call.headers["anthropic-version"]).toBe("2023-06-01");
         const body = JSON.parse(call.body ?? "{}") as {
           system?: string;
+          temperature?: number;
           messages: Array<{ role: string; content: string }>;
         };
         expect(body.system).toBe("sys");
+        expect(body.temperature).toBeUndefined();
         expect(body.messages).toEqual([{ role: "user", content: "hi" }]);
         return jsonResponse({
           content: [{ type: "text", text: "ok" }],
@@ -62,6 +64,7 @@ describe("AnthropicProvider", () => {
           { role: "system", content: "sys" },
           { role: "user", content: "hi" },
         ],
+        temperature: 0,
       });
       expect(res).toEqual({
         content: "ok",

@@ -356,7 +356,7 @@ export default function TaskForm({ onTasksSubmitted }: TaskFormProps) {
                   <input
                     id="model"
                     type="text"
-                    placeholder="claude-sonnet-4-20250514"
+                    placeholder="claude-sonnet-5-5"
                     {...register('model')}
                     className={inputClass()}
                   />

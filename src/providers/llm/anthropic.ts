@@ -31,7 +31,6 @@ export class AnthropicProvider implements LlmProvider {
 
   async chat(params: ChatParams): Promise<ChatResponse> {
     const maxTokens = params.maxTokens ?? 4096;
-    const temperature = params.temperature ?? 0;
 
     const systemMessages = params.messages.filter((m) => m.role === "system");
     const chatMessages = params.messages.filter((m) => m.role !== "system");
@@ -39,7 +38,10 @@ export class AnthropicProvider implements LlmProvider {
     const body: Record<string, unknown> = {
       model: this.model,
       max_tokens: maxTokens,
-      temperature,
+      // No `temperature`: current Claude models (Sonnet 5.5, Opus 5.5, Fable)
+      // reject non-default sampling params with a 400, and newer API versions
+      // reject them on every model. params.temperature still applies to
+      // OpenAI-compatible providers.
       messages: chatMessages.map((m) => ({ role: m.role, content: m.content })),
     };
     if (systemMessages.length > 0) {
