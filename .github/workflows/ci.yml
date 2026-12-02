@@ -6,8 +6,9 @@ name: CI
 # bundle check (`wrangler deploy --dry-run`, no credentials needed) and a
 # dependency audit.
 #
-# The Playwright e2e suite is intentionally excluded here — it boots `wrangler
-# dev` (workerd) and is better run as a separate, secret-aware job.
+# The `e2e` job boots `wrangler dev --local` (real workerd, no Cloudflare
+# account) and runs the Playwright HTTP/WebSocket suite against it. It needs no
+# secrets and no browsers: every spec is in the `http-ws` project.
 
 on:
   push:
@@ -58,3 +59,19 @@ jobs:
 
       - name: Dependency audit
         run: npm audit --audit-level=high
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-fund
+
+      - name: E2E (wrangler dev + Playwright http-ws)
+        run: npx playwright test --project http-ws

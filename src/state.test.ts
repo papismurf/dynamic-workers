@@ -67,6 +67,10 @@ function makeTaskManager(): TaskManager {
 
 describe("TaskManager.initialize", () => {
   it("returns a fresh pending state and persists it", async () => {
+    // Advance the clock on every read so this is deterministic: it used to
+    // flake when a millisecond ticked between two Date.now() calls.
+    let t = 1_000;
+    jest.spyOn(Date, "now").mockImplementation(() => ++t);
     const tm = makeTaskManager();
     const req = buildRequest();
     const state = await tm.initialize("task-1", req);

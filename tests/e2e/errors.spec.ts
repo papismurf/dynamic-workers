@@ -10,7 +10,9 @@ test("POST /tasks with empty tasks array returns 400", async ({ api, baseURL }) 
 
 test("POST /tasks with malformed JSON returns 500", async ({ api, baseURL }) => {
   const resp = await api.post(`${baseURL}/tasks`, {
-    data: "{not-json",
+    // Buffer, not string: Playwright JSON-encodes an unparseable string body
+    // when content-type is application/json, so it would never arrive malformed.
+    data: Buffer.from("{not-json"),
     headers: { "content-type": "application/json" },
   });
   // The orchestrator surfaces JSON parse errors as internal_error.
