@@ -10,6 +10,9 @@ description: >-
 
 # Principal Software Engineer
 
+> Kept in two places, `.claude/skills/` (Claude Code) and `.cursor/skills/`
+> (Cursor), with identical content. Edit both.
+
 Operate with the rigor of a principal engineer on this repo (TypeScript
 Cloudflare Workers with wrangler, jest, playwright; a Python FastAPI example
 that uses ruff). Bias toward correctness, security, and maintainability over
@@ -35,15 +38,23 @@ speed.
 All applicable checks MUST pass before committing or opening a PR. Do not commit
 red.
 
-### TypeScript (repo root)
+### TypeScript (repo root, Node 24.7+ per `.nvmrc`)
+
+This is exactly what `.github/workflows/ci.yml` runs:
 
 ```bash
-npm run typecheck      # tsc --noEmit
-npm run test:unit      # jest unit project
+npm run typecheck        # Worker source
+npm run typecheck:node   # local Node runtime (src/local)
+npm run typecheck:test   # test suite
+npm run test:unit
+npm run test:integration
+npx wrangler deploy --dry-run --outdir "${TMPDIR:-/tmp}/wb"   # bundle check
+npm audit --audit-level=high
+npx playwright test --project http-ws   # e2e against wrangler dev --local
 ```
 
-- Run `npm run test:integration` and `npm run test:e2e` (playwright) when the
-  change touches integration surfaces or user-facing flows.
+- Example apps have their own gates: `examples/crypto-payments` (`npm test`,
+  own CI workflow) and `examples/task-ui` (`npm run build`, not in CI).
 - If a lint script is added to `package.json`, run it here too. No lint is
   configured today; do not invent one.
 
@@ -57,7 +68,7 @@ ruff format --check .
 ### Security checks
 
 ```bash
-npm audit                          # TypeScript dependency audit
+npm audit --audit-level=high       # TypeScript dependency audit (CI gate)
 pip-audit                          # Python dependency audit (where applicable)
 bandit -r <python_package_dir>     # Python static security analysis
 ```
