@@ -12,23 +12,26 @@ Size: **S** < 1h · **M** half a day · **L** a day or more.
       `node_modules` and `.wrangler` online-only, which causes `EIO` / "cloud file
       provider exited unexpectedly". After the move: delete `node_modules`, then run
       `npm ci`. **S**
-- [ ] **Add `.gitattributes` (`* text=auto eol=lf`)** and renormalize. 105 files
-      in the local checkout differ from git only by CRLF. The real local changes
-      are `.wolf/*` and `.claude/settings.local.json`. **S**
-- [ ] **Use Node 22 locally (`.nvmrc`).** On Node 24, Jest 29 + `--experimental-vm-modules`
-      fails 4 unit and 4 integration suites with `module is already linked`. WSL is on
-      24.6, Windows on 24.21; CI runs 22. **S**
-- [ ] **Repo settings: enable Dependabot alerts + security updates.** Both are
-      currently disabled. `dependabot.yml` only does version updates. **S**
+- [x] **Add `.gitattributes` (`* text=auto eol=lf`)** (#17). Cause: Windows Git's
+      system gitconfig sets `core.autocrlf=true`, so Windows checkouts write CRLF
+      and WSL git sees about 105 files as modified. Existing checkout: after pulling,
+      run `git add --renormalize .`. **S**
+- [x] **Node 24 test failures** (#18). `module is already linked` (4 unit and 4
+      integration suites) is a bug in **Node 24.6.0** only. 24.7.0+, 25 and 26
+      pass on Jest 29 unchanged, and so does 22 (CI). WSL's Homebrew Node is
+      24.6.0; Windows (24.21) is fine. `engines` now excludes 24.6, so npm warns.
+      Local action: upgrade WSL Node, e.g. `brew upgrade node` or
+      `nvm install 24 && nvm alias default 24`. **S**
+- [x] **Repo settings: Dependabot alerts + security updates** are enabled. **S**
 
 ## P1: outdated dependencies and runtime
 
 | Item | Now | Latest | Notes | Size |
 |---|---|---|---|---|
 | `@cloudflare/worker-bundler` | 0.0.4 | 0.2.6 | The only runtime dependency, used by `runAgent()`. 0.x, so expect breaking API changes: read the changelog first. | M |
-| `jest` / `@types/jest` | 29.7 | 30.x | Check that Jest 30 fixes the Node 24 ESM error. Alternative: move to Vitest + `@cloudflare/vitest-pool-workers` (tests run inside workerd, Cloudflare's supported path). | M–L |
+| `jest` / `@types/jest` | 29.7 | 30.x | Not urgent: the Node 24 failure was a Node 24.6.0 bug (Jest 30 doesn't fix it; Node 24.7+ does). Alternative: move to Vitest + `@cloudflare/vitest-pool-workers` (tests run inside workerd, Cloudflare's supported path). | M–L |
 | `typescript` | 5.9 | 7.0 | TS 7 is the native (Go) compiler. Check `ts-jest`/`tsx` compatibility before bumping; staying on 5.9 is fine short-term. | M |
-| Node runtime | 20 (Dockerfiles), 22 (CI) | — | Node 20 went EOL in Apr 2026. Move the Dockerfiles to 22 now; go to 24 after the Jest item. Node 22 itself goes EOL in Apr 2027. | S |
+| Node runtime | 20 (Dockerfiles), 22 (CI) | — | Node 20 went EOL in Apr 2026. Node 24.7+ passes everything, so the Dockerfiles, `.nvmrc` and CI can go straight to 24. Node 22 goes EOL in Apr 2027. | S |
 | `@types/node` | ^20 | — | Match the runtime major (22). | S |
 | `undici` | ^6 | 8.x | Dev dependency; two majors behind. | S |
 | `compatibility_date` | 2026-03-24 | — | Bump in `wrangler.jsonc` and re-run the tests and dry-run. | S |
