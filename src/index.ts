@@ -27,7 +27,7 @@ export { LogSession, DynamicWorkerTail } from "./observability";
 export { HttpGateway } from "./gateway";
 export { FileSystem } from "./bindings/filesystem";
 export { Git } from "./bindings/git";
-import { GITHUB_API } from "./bindings/git";
+import { githubApiBase } from "./bindings/git";
 export { LLM } from "./bindings/llm";
 export { CodeSearch } from "./bindings/search";
 export { Memory } from "./bindings/memory";
@@ -552,7 +552,7 @@ async function runAgent(
 
   const model = config.model ?? env.DEFAULT_LLM_MODEL;
   const { owner, repo, branch, baseBranch } = taskReq.repo;
-  const githubApi = env.GITHUB_API_URL || GITHUB_API;
+  const githubApi = githubApiBase(env.GITHUB_API_URL);
 
   const worker = env.LOADER.get(workerId, async () => ({
     mainModule,
@@ -722,7 +722,7 @@ async function finalizeTask(
       const { owner, repo, branch, baseBranch } = state.request.repo;
 
       const resp = await fetch(
-        `${env.GITHUB_API_URL || GITHUB_API}/repos/${owner}/${repo}/pulls`,
+        `${githubApiBase(env.GITHUB_API_URL)}/repos/${owner}/${repo}/pulls`,
         {
           method: "POST",
           headers: {

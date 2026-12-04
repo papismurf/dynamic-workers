@@ -2,6 +2,10 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 
 export const GITHUB_API = "https://api.github.com";
 
+/** `GITHUB_API_URL` or api.github.com, minus trailing slashes (GitHub 404s on `//repos`). */
+export const githubApiBase = (url?: string): string =>
+  (url || GITHUB_API).replace(/\/+$/, "");
+
 interface GitProps {
   owner: string;
   repo: string;

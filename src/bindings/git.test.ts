@@ -3,7 +3,7 @@
  * (ref → commit → tree → commit → updateRef); tests verify the chain
  * wires shas correctly without re-deriving the real API shape.
  */
-import { Git } from "./git.js";
+import { Git, githubApiBase } from "./git.js";
 import {
   createFetchMock,
   jsonResponse,
@@ -219,5 +219,15 @@ describe("Git.status / log / createPullRequest / push", () => {
 
   it("push is a noop (GitHub API creates are already remote)", async () => {
     await expect(makeGit().push()).resolves.toBeUndefined();
+  });
+});
+
+describe("githubApiBase", () => {
+  it("defaults to api.github.com and strips trailing slashes", () => {
+    expect(githubApiBase(undefined)).toBe("https://api.github.com");
+    expect(githubApiBase("")).toBe("https://api.github.com");
+    expect(githubApiBase("https://ghe.example.com/api/v3/")).toBe(
+      "https://ghe.example.com/api/v3"
+    );
   });
 });
