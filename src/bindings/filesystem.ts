@@ -1,4 +1,5 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { GITHUB_API } from "./git.js";
 
 interface FileSystemProps {
   owner: string;
@@ -6,6 +7,8 @@ interface FileSystemProps {
   branch: string;
   githubPat: string;
   basePath?: string;
+  /** GitHub REST base URL (default api.github.com; GHES: https://HOST/api/v3). */
+  githubApi?: string;
 }
 
 /**
@@ -31,7 +34,7 @@ export class FileSystem extends WorkerEntrypoint<Env, FileSystemProps> {
   private apiUrl(path: string): string {
     const base = this.props.basePath ?? "";
     const full = base ? `${base}/${path}` : path;
-    return `https://api.github.com/repos/${this.props.owner}/${this.props.repo}/contents/${full}?ref=${this.props.branch}`;
+    return `${this.props.githubApi ?? GITHUB_API}/repos/${this.props.owner}/${this.props.repo}/contents/${full}?ref=${this.props.branch}`;
   }
 
   async read(path: string): Promise<string> {

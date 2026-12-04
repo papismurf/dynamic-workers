@@ -45,7 +45,13 @@ export default defineConfig({
   // reuse whatever's already listening on the port so `npm run dev` +
   // `npm run test:e2e` in two terminals works.
   webServer: {
-    command: `npx wrangler dev --ip 127.0.0.1 --port ${PORT} --local`,
+    // Hermetic: LLM_BASE_URL and GITHUB_API_URL point the agents' LLM and
+    // GitHub calls at a closed local port (9), so they fail fast on this
+    // machine instead of reaching api.anthropic.com / api.github.com.
+    // No spec asserts on agent results.
+    command:
+      `npx wrangler dev --ip 127.0.0.1 --port ${PORT} --local` +
+      " --var LLM_BASE_URL:http://127.0.0.1:9 --var GITHUB_API_URL:http://127.0.0.1:9",
     url: `${BASE_URL}/health`,
     reuseExistingServer: !isCI,
     timeout: 120_000,

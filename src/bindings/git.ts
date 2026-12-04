@@ -1,11 +1,15 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 
+export const GITHUB_API = "https://api.github.com";
+
 interface GitProps {
   owner: string;
   repo: string;
   branch: string;
   baseBranch: string;
   githubPat: string;
+  /** GitHub REST base URL (default api.github.com; GHES: https://HOST/api/v3). */
+  githubApi?: string;
 }
 
 /**
@@ -27,7 +31,7 @@ export class Git extends WorkerEntrypoint<Env, GitProps> {
   }
 
   private api(path: string): string {
-    return `https://api.github.com/repos/${this.props.owner}/${this.props.repo}/${path}`;
+    return `${this.props.githubApi ?? GITHUB_API}/repos/${this.props.owner}/${this.props.repo}/${path}`;
   }
 
   async diff(baseBranch?: string): Promise<string> {

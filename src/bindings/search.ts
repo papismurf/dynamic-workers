@@ -1,10 +1,13 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { GITHUB_API } from "./git.js";
 
 interface CodeSearchProps {
   owner: string;
   repo: string;
   branch: string;
   githubPat: string;
+  /** GitHub REST base URL (default api.github.com; GHES: https://HOST/api/v3). */
+  githubApi?: string;
 }
 
 interface GrepResult {
@@ -48,7 +51,7 @@ export class CodeSearch extends WorkerEntrypoint<Env, CodeSearchProps> {
     }
 
     const resp = await fetch(
-      `https://api.github.com/search/code?q=${encodeURIComponent(query)}&per_page=${maxResults}`,
+      `${this.props.githubApi ?? GITHUB_API}/search/code?q=${encodeURIComponent(query)}&per_page=${maxResults}`,
       { headers: { ...this.headers, Accept: "application/vnd.github.text-match+json" } }
     );
 
@@ -87,7 +90,7 @@ export class CodeSearch extends WorkerEntrypoint<Env, CodeSearchProps> {
 
   async findFiles(glob: string): Promise<string[]> {
     const resp = await fetch(
-      `https://api.github.com/repos/${this.props.owner}/${this.props.repo}/git/trees/${this.props.branch}?recursive=1`,
+      `${this.props.githubApi ?? GITHUB_API}/repos/${this.props.owner}/${this.props.repo}/git/trees/${this.props.branch}?recursive=1`,
       { headers: this.headers }
     );
     if (!resp.ok) throw new Error(`CodeSearch.findFiles failed: ${resp.status}`);
@@ -104,7 +107,7 @@ export class CodeSearch extends WorkerEntrypoint<Env, CodeSearchProps> {
 
   async getSymbols(file: string): Promise<SymbolInfo[]> {
     const resp = await fetch(
-      `https://api.github.com/repos/${this.props.owner}/${this.props.repo}/contents/${file}?ref=${this.props.branch}`,
+      `${this.props.githubApi ?? GITHUB_API}/repos/${this.props.owner}/${this.props.repo}/contents/${file}?ref=${this.props.branch}`,
       { headers: this.headers }
     );
     if (!resp.ok) throw new Error(`CodeSearch.getSymbols failed: ${resp.status}`);

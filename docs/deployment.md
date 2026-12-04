@@ -178,6 +178,8 @@ Or query Workers Logs in the Cloudflare dashboard under **Workers & Pages > agen
 | `DEFAULT_LLM_PROVIDER` | `anthropic` | Default provider (`anthropic` or `openai`) |
 | `MAX_AGENT_RETRIES` | `3` | Max self-heal retry attempts per failed subtask |
 | `ALLOWED_EGRESS_DOMAINS` | (see below) | Comma-separated domain allowlist for agent outbound requests |
+| `LLM_BASE_URL` | unset | Optional LLM endpoint override (an OpenAI-compatible server, or a proxy). The e2e suite sets it to a closed local port. |
+| `GITHUB_API_URL` | `https://api.github.com` | GitHub REST base for the FS/Git/Search bindings and PR creation. GitHub Enterprise Server: `https://HOST/api/v3`. |
 
 Default egress domains: `api.anthropic.com,api.openai.com,api.github.com,registry.npmjs.org`
 
