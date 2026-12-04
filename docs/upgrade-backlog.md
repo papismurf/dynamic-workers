@@ -18,6 +18,10 @@ Size: **S** < 1h · **M** half a day · **L** a day or more.
   timestamp test (#27).
 - **P2**: docs sweep, release notes (#28); CLAUDE.md essentials, skill
   mirrored to `.claude/skills/`, anatomy regenerated (#29).
+- **Open items, round 1**: agent Worker `compatibilityDate` aligned, with a
+  drift test (#30); hermetic e2e via `LLM_BASE_URL` / `GITHUB_API_URL`, which
+  also enables GitHub Enterprise Server (#31); dead agent modules deleted
+  (#32); `coverage/` and `*.tsbuildinfo` gitignored (#33).
 
 ## Open
 
@@ -26,12 +30,9 @@ Size: **S** < 1h · **M** half a day · **L** a day or more.
 | **Dependabot can't open PRs** | Ruleset "Restrictions" (`~ALL` branches: creation/update rules) blocks Dependabot's branches. Scope it to `~DEFAULT_BRANCH`, or add Dependabot as a bypass actor. Owner decision. | S |
 | GitHub Actions `@v4` → current | Arrives through Dependabot once the ruleset is fixed. | S |
 | **No deploy pipeline** | Needs real KV namespace IDs (now `local_*_placeholder`), `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` secrets and a `production` environment. Template is in `docs/deployment.md`. | M |
-| Agent Worker `compatibilityDate` | Hard-coded `"2026-03-24"` in `src/index.ts` `runAgent()`; the orchestrator is on 2026-11-29. Align them, ideally from one constant. | S |
-| Dead agent files | `src/agents/{codegen,review,test}.ts` aren't imported anywhere and hold the duplicate code-fence/JSON parsers. Delete them, or keep them as documented references. | S |
-| e2e makes real outbound calls | The http-ws suite's tasks call real LLM/GitHub endpoints (401s with no keys). Stub egress in the e2e Worker so the suite is hermetic. | M |
+| **Coverage threshold fails** | `npm run test:coverage` reports 71.9% branches against the 80% gate in `jest.config.ts` (lines 83.9%). CI doesn't run coverage, so it went unnoticed. Add tests for the biggest gaps and run `test:coverage` in CI, or set the threshold to today's level so CI can hold the line, then raise it. | M |
 | `typescript` 5.9 → 7 | Blocked: `ts-jest` peer range is `<7`. Revisit with Jest 30 / Vitest. | M |
 | `jest` 29 → 30, or Vitest + `@cloudflare/vitest-pool-workers` | Optional; Jest 29 works on Node 24.7+. | M–L |
-| `examples/task-ui/tsconfig.tsbuildinfo` | Build artifact not gitignored. | S |
 
 ## P3: features (after the upgrades)
 
