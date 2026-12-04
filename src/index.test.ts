@@ -5,6 +5,7 @@
  * integration suite; here we verify the surface-level routing table, status
  * codes, input validation, and path dispatch only.
  */
+import { readFileSync } from "node:fs";
 import orchestrator from "./index.js";
 import { createTestEnv, type TestEnvHandle } from "../tests/helpers/env.js";
 import type { CreateTaskRequest, ReviewDecision } from "./types.js";
@@ -339,5 +340,17 @@ describe("unknown paths", () => {
       harness.ctx
     );
     expect(resp.status).toBe(404);
+  });
+});
+
+describe("agent Worker config", () => {
+  it("uses the orchestrator's compatibility_date", () => {
+    // Paths are relative to the repo root, where npm runs jest.
+    const pick = (file: string, re: RegExp) =>
+      readFileSync(file, "utf8").match(re)?.[1];
+    const orchestratorDate = pick("wrangler.jsonc", /"compatibility_date":\s*"([^"]+)"/);
+    const agentDate = pick("src/index.ts", /compatibilityDate:\s*"([^"]+)"/);
+    expect(orchestratorDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(agentDate).toBe(orchestratorDate);
   });
 });
