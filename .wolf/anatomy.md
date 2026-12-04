@@ -1,7 +1,7 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-12-02T17:59:39.183Z
-> Files: 188 tracked | Anatomy hits: 0 | Misses: 0
+> Files: 185 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -208,12 +208,9 @@
 
 ## src/agents/
 
-- `codegen.ts` — CodeGen Agent — generates new code from a natural language spec and file context. (~1686 tok)
-- `review.ts` — Review Agent — performs code review, identifies bugs, suggests improvements. (~1854 tok)
 - `runners.ts` — In-process agent implementations (codegen / test / review). (~2302 tok)
 - `source.test.ts` — Agent source registry: each AgentType maps to the right embedded source (~549 tok)
 - `source.ts` — Agent source code registry — returns the source for each agent type. (~3491 tok)
-- `test.ts` — Test Agent — writes and validates unit/integration tests. (~1837 tok)
 
 ## src/bindings/
 

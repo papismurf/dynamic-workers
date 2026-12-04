@@ -157,9 +157,8 @@ across all adapters.
 | LLM | `src/bindings/llm.ts` | WorkerEntrypoint (RPC) | AI model calls with retry logic and cost tracking |
 | CodeSearch | `src/bindings/search.ts` | WorkerEntrypoint (RPC) | Code search, file discovery, symbol extraction |
 | Memory | `src/bindings/memory.ts` | WorkerEntrypoint (RPC) | Persistent KV-backed agent memory, namespaced per project |
-| CodeGenAgent | `src/agents/codegen.ts` | Agent source (bundled at runtime) | Generates code from natural language spec |
-| TestAgent | `src/agents/test.ts` | Agent source (bundled at runtime) | Writes unit/integration tests |
-| ReviewAgent | `src/agents/review.ts` | Agent source (bundled at runtime) | Code review with structured severity-rated comments |
+| CodeGenAgent / TestAgent / ReviewAgent | `src/agents/source.ts` | Agent source (ES module strings loaded into Worker Loader as-is) | Generate code, write tests, and review with severity-rated comments |
+| Local runners | `src/agents/runners.ts` | In-process functions (local Node runtime) | The same three agents without a sandbox |
 
 ### Portable core & adapters
 

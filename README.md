@@ -347,10 +347,7 @@ Full API documentation: [docs/api-reference.md](docs/api-reference.md)
 │   │   └── log-hub.ts             # In-process log fan-out
 │   ├── agents/
 │   │   ├── source.ts              # Agent source code registry (Cloudflare)
-│   │   ├── runners.ts             # In-process codegen/test/review runners (local)
-│   │   ├── codegen.ts             # CodeGen Agent (reference)
-│   │   ├── test.ts                # Test Agent (reference)
-│   │   └── review.ts              # Review Agent (reference)
+│   │   └── runners.ts             # In-process codegen/test/review runners (local)
 │   └── bindings/                  # Cloudflare RPC bindings
 │       ├── filesystem.ts          # FileSystem RPC binding
 │       ├── git.ts                 # Git RPC binding
