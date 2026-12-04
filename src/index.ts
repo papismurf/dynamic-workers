@@ -551,7 +551,8 @@ async function runAgent(
   const worker = env.LOADER.get(workerId, async () => ({
     mainModule,
     modules,
-    compatibilityDate: "2026-03-24",
+    // Keep equal to wrangler.jsonc `compatibility_date` (index.test.ts checks).
+    compatibilityDate: "2026-11-29",
     compatibilityFlags: ["nodejs_compat"],
 
     env: {
