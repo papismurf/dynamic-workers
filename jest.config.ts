@@ -71,11 +71,6 @@ const config: Config = {
     "src/**/*.ts",
     "!src/**/*.test.ts",
     "!src/env.d.ts",
-    // Agent source strings are executed inside Dynamic Workers, not Node —
-    // they're covered through their public entry (getAgentSource lookup).
-    "!src/agents/codegen.ts",
-    "!src/agents/review.ts",
-    "!src/agents/test.ts",
     // Executable entry point for the local runtime — pure IO wiring.
     "!src/local/main.ts",
   ],
