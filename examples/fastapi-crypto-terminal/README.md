@@ -20,7 +20,7 @@ npm run dev
 
 # 2. Set up the terminal (from this directory)
 cp .env.example .env
-pip install -r requirements.txt
+pip install -r requirements.txt   # Python 3.14; fully pinned, see requirements.in
 uvicorn app.main:app --reload --port 8000
 # → http://localhost:8000
 ```

@@ -136,7 +136,7 @@ interface LLMAPI {
       content: string;
     }>;
     maxTokens?: number;    // Default: 4096
-    temperature?: number;  // Default: 0
+    temperature?: number;  // Default: 0; ignored for Claude (current models reject it)
     stop?: string[];
   }): Promise<{
     content: string;

@@ -14,7 +14,7 @@ The main configuration file. Here is each section explained.
 {
   "name": "agent-orchestrator",   // Worker name (appears in the dashboard and URL)
   "main": "src/index.ts",         // Entry point — Wrangler compiles this with esbuild
-  "compatibility_date": "2026-03-24",
+  "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat"]  // Enables Node.js APIs (Buffer, crypto, etc.)
 }
 ```
@@ -92,7 +92,7 @@ Adjust `head_sampling_rate` to `0.1` (10%) or `0.01` (1%) in high-traffic produc
 ```jsonc
 {
   "vars": {
-    "DEFAULT_LLM_MODEL": "claude-sonnet-4-20250514",
+    "DEFAULT_LLM_MODEL": "claude-sonnet-5-5",
     "DEFAULT_LLM_PROVIDER": "anthropic",
     "MAX_AGENT_RETRIES": "3",
     "ALLOWED_EGRESS_DOMAINS": "api.anthropic.com,api.openai.com,api.github.com,registry.npmjs.org"
@@ -136,12 +136,17 @@ Use a **fine-grained PAT** scoped to specific repositories with these permission
 
 ### LLM Model Selection
 
-| Model | Speed | Quality | Cost | Best For |
+| Model | Speed | Quality | $/MTok in / out | Best For |
 |---|---|---|---|---|
-| `claude-sonnet-4-20250514` | Fast | High | Medium | General-purpose code generation |
-| `claude-opus-4-20250514` | Slow | Highest | High | Complex refactoring, architecture |
-| `gpt-4o` | Fast | High | Medium | Alternative to Claude Sonnet |
-| `gpt-4o-mini` | Fastest | Good | Low | Simple tasks, tests, reviews |
+| `claude-sonnet-5-5` (default) | Fast | High | 2 / 10 | General-purpose code generation |
+| `claude-opus-5-5` | Slower | Higher | 4 / 20 | Complex refactoring, architecture |
+| `claude-fable-5-2` | Slowest | Highest | 8 / 40 | The hardest multi-step tasks |
+| `claude-haiku-5-5` | Fastest | Good | 0.10 / 0.50 | Simple tasks, tests, reviews |
+
+Any model the selected provider serves works (OpenAI, DeepSeek, Ollama, …).
+Prices live in `src/providers/llm/pricing.ts`; models it doesn't list are
+costed at $0 (the right answer for self-hosted models). Current Claude models
+reject a non-default `temperature`, so the Anthropic provider never sends one.
 
 Override per-task via the `config.model` and `config.provider` fields in the task request.
 
@@ -195,7 +200,7 @@ Add environment-specific overrides to `wrangler.jsonc`:
     "staging": {
       "name": "agent-orchestrator-staging",
       "vars": {
-        "DEFAULT_LLM_MODEL": "gpt-4o-mini",
+        "DEFAULT_LLM_MODEL": "claude-haiku-5-5",
         "MAX_AGENT_RETRIES": "1"
       },
       "kv_namespaces": [
@@ -206,7 +211,7 @@ Add environment-specific overrides to `wrangler.jsonc`:
     "production": {
       "name": "agent-orchestrator",
       "vars": {
-        "DEFAULT_LLM_MODEL": "claude-sonnet-4-20250514",
+        "DEFAULT_LLM_MODEL": "claude-sonnet-5-5",
         "MAX_AGENT_RETRIES": "3"
       }
     }

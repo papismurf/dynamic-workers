@@ -156,6 +156,10 @@ export class HttpGateway extends WorkerEntrypoint {
 
 ## 5. Runtime Bundling (@cloudflare/worker-bundler)
 
+> **Not used any more.** The orchestrator dropped the bundler in #24: agent
+> sources are plain ES modules passed straight to Worker Loader, which cut the
+> Worker bundle from 3.7 MB to 13 KB gzipped. Kept below as research context.
+
 The `@cloudflare/worker-bundler` package (v0.0.4, experimental) handles TypeScript compilation and npm dependency resolution at runtime inside a Worker.
 
 ### API
@@ -208,7 +212,7 @@ This is complementary to Dynamic Workers and could be used for routing tasks to 
 | CPU limits | Standard Workers limits apply (default: 30s for Unbound) |
 | Memory | Standard Workers memory limits (128 MB per isolate) |
 | Subrequests | 1000 per request (Workers Paid plan) |
-| Bundler maturity | `@cloudflare/worker-bundler` is experimental |
+| Bundler maturity | `@cloudflare/worker-bundler` is experimental (no longer used here, see §5) |
 | KV consistency | Eventually consistent reads; strong consistency within a colo |
 | DO storage | 128 KB per key, 10 GB total per namespace |
 | WebSocket | Limited to 30 seconds idle without pings |

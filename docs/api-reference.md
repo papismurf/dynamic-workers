@@ -46,10 +46,9 @@ Create one or more agent tasks. Tasks are executed asynchronously — the respon
         }
       },
       "config": {
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-5-5",
         "provider": "anthropic",
         "maxTokens": 8192,
-        "temperature": 0,
         "maxRetries": 3
       }
     }
@@ -71,10 +70,10 @@ Create one or more agent tasks. Tasks are executed asynchronously — the respon
 | `tasks[].repo.baseBranch` | `string` | Yes | Base branch for diffs and PRs |
 | `tasks[].repo.files` | `Record<string, string>` | Yes | Map of file paths to their contents |
 | `tasks[].config` | `AgentConfig` | No | Override default agent settings |
-| `tasks[].config.model` | `string` | No | LLM model identifier (default: `claude-sonnet-4-20250514`) |
+| `tasks[].config.model` | `string` | No | LLM model identifier (default: `DEFAULT_LLM_MODEL`, `claude-sonnet-5-5`) |
 | `tasks[].config.provider` | `string` | No | `"anthropic"` or `"openai"` (default: `anthropic`) |
 | `tasks[].config.maxTokens` | `number` | No | Max response tokens (default: `4096`) |
-| `tasks[].config.temperature` | `number` | No | Sampling temperature (default: `0`) |
+| `tasks[].config.temperature` | `number` | No | Sampling temperature (default: `0`). Ignored by the Anthropic provider: current Claude models reject non-default values |
 | `tasks[].config.maxRetries` | `number` | No | Self-heal retry limit |
 | `tasks[].parentTaskId` | `string` | No | Link to a parent task for chaining |
 

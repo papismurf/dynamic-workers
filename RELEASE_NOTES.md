@@ -1,3 +1,45 @@
+# Unreleased
+
+Maintenance since v0.1.0: current runtimes and models, a smaller Worker, and CI
+that runs everything.
+
+### ⚠️ Breaking / action needed
+
+- **Node 24.7+ required** (#19). `.nvmrc` is 24, `engines` is `>=24.7.0`
+  (24.6.0 has an ESM bug that breaks Jest), Docker images are `node:24-*`.
+- **Default model is now `claude-sonnet-5-5`** (#23). Set `DEFAULT_LLM_MODEL`
+  to keep an older one. The Anthropic provider no longer sends `temperature`,
+  which current Claude models reject.
+
+### 🐛 Fixes
+
+- LLM calls failed on workerd with "Illegal invocation"; `fetch` is now bound
+  to `globalThis` (#21).
+- `wrangler dev` WebSocket close handling, fixed by moving `compatibility_date`
+  to 2026-11-29 (#22).
+- Flaky `TaskManager.initialize` test: `createdAt`/`updatedAt` came from two
+  clock reads (#27).
+- `npm audit fix` ERESOLVE (`@cloudflare/workers-types` v5 for wrangler 4.170) (#13).
+- `examples/task-ui` build was broken (`import.meta.env` types, `maxTokens: 0`
+  dropped) (#26).
+
+### ⚡ Performance
+
+- Dropped `@cloudflare/worker-bundler`: agent sources are plain ES modules, so
+  Worker Loader takes them as-is. Worker bundle 3.7 MB → 13 KB gzipped (#24).
+  The root package now has no runtime dependencies.
+
+### 🔧 Maintenance
+
+- CI: bundle check (`wrangler deploy --dry-run`), `npm audit`, Node from
+  `.nvmrc` (#15); Playwright e2e against `wrangler dev --local` (#22).
+- Dependabot for npm, pip, Docker and Actions (#14); `.gitattributes` forces LF (#17).
+- Current Claude model pricing in `pricing.ts` (#23); removed unused `undici` (#20).
+- Examples: task-ui on Vite 8, React Router 7, zod 4 (#26); FastAPI example fully
+  pinned on Python 3.14 (#25).
+
+---
+
 # Agent Orchestrator v0.1.0 — Initial Release 🚀
 
 The first public release of **Agent Orchestrator** — an AI agent orchestration platform for autonomous software development. Submit a task, and the orchestrator decomposes it into a dependency graph of agents (code generation → testing → review), runs them concurrently with self-healing retries, gates the result behind human review, and opens a GitHub PR on approval.
