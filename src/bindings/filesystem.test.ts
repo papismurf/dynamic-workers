@@ -204,3 +204,31 @@ describe("FileSystem.list / exists / readJson / delete", () => {
     }
   });
 });
+
+describe("FileSystem githubApi override", () => {
+  it("sends requests to the configured GitHub API base (GHES)", async () => {
+    const fx = createFetchMock().on(
+      "GET https://ghe.example.com/api/v3/repos/acme/api/contents/a.ts*",
+      () => jsonResponse({ content: b64("x"), encoding: "base64" })
+    );
+    fx.install();
+    try {
+      const fs = new FileSystem(
+        {
+          props: {
+            owner: "acme",
+            repo: "api",
+            branch: "main",
+            githubPat: "ghp_xxx",
+            githubApi: "https://ghe.example.com/api/v3",
+          },
+          storage: undefined,
+        } as never,
+        {} as never
+      );
+      expect(await fs.read("a.ts")).toBe("x");
+    } finally {
+      fx.restore();
+    }
+  });
+});

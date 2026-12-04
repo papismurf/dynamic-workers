@@ -27,6 +27,7 @@ export { LogSession, DynamicWorkerTail } from "./observability";
 export { HttpGateway } from "./gateway";
 export { FileSystem } from "./bindings/filesystem";
 export { Git } from "./bindings/git";
+import { githubApiBase } from "./bindings/git";
 export { LLM } from "./bindings/llm";
 export { CodeSearch } from "./bindings/search";
 export { Memory } from "./bindings/memory";
@@ -60,6 +61,7 @@ interface FileSystemProps {
   repo: string;
   branch: string;
   githubPat: string;
+  githubApi?: string;
 }
 
 interface GitProps {
@@ -68,12 +70,14 @@ interface GitProps {
   branch: string;
   baseBranch: string;
   githubPat: string;
+  githubApi?: string;
 }
 
 interface LLMProps {
   provider: "anthropic" | "openai";
   model: string;
   apiKey: string;
+  baseUrl?: string;
   taskId: string;
   agentType: string;
 }
@@ -83,6 +87,7 @@ interface SearchProps {
   repo: string;
   branch: string;
   githubPat: string;
+  githubApi?: string;
 }
 
 interface MemoryProps {
@@ -547,6 +552,7 @@ async function runAgent(
 
   const model = config.model ?? env.DEFAULT_LLM_MODEL;
   const { owner, repo, branch, baseBranch } = taskReq.repo;
+  const githubApi = githubApiBase(env.GITHUB_API_URL);
 
   const worker = env.LOADER.get(workerId, async () => ({
     mainModule,
@@ -563,16 +569,23 @@ async function runAgent(
         context: subtask.context,
       },
       LLM: ctxExports.LLM({
-        props: { provider, model, apiKey, taskId, agentType: subtask.agentType },
+        props: {
+          provider,
+          model,
+          apiKey,
+          baseUrl: env.LLM_BASE_URL || undefined,
+          taskId,
+          agentType: subtask.agentType,
+        },
       }),
       FS: ctxExports.FileSystem({
-        props: { owner, repo, branch, githubPat: env.GITHUB_PAT },
+        props: { owner, repo, branch, githubPat: env.GITHUB_PAT, githubApi },
       }),
       GIT: ctxExports.Git({
-        props: { owner, repo, branch, baseBranch, githubPat: env.GITHUB_PAT },
+        props: { owner, repo, branch, baseBranch, githubPat: env.GITHUB_PAT, githubApi },
       }),
       SEARCH: ctxExports.CodeSearch({
-        props: { owner, repo, branch, githubPat: env.GITHUB_PAT },
+        props: { owner, repo, branch, githubPat: env.GITHUB_PAT, githubApi },
       }),
     },
 
@@ -580,7 +593,7 @@ async function runAgent(
       props: {
         allowedDomains,
         credentials: {
-          "api.github.com": env.GITHUB_PAT,
+          [new URL(githubApi).hostname]: env.GITHUB_PAT,
           "api.anthropic.com": env.ANTHROPIC_API_KEY,
           "api.openai.com": env.OPENAI_API_KEY,
         },
@@ -709,7 +722,7 @@ async function finalizeTask(
       const { owner, repo, branch, baseBranch } = state.request.repo;
 
       const resp = await fetch(
-        `https://api.github.com/repos/${owner}/${repo}/pulls`,
+        `${githubApiBase(env.GITHUB_API_URL)}/repos/${owner}/${repo}/pulls`,
         {
           method: "POST",
           headers: {
